@@ -1,81 +1,60 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Tilts the board with WASD / arrow keys or a gamepad left stick.
-// Put this on the "Board" parent object. The floor and walls are its children.
-// The ball is NOT a child of the board.
 [RequireComponent(typeof(Rigidbody))]
 public class BoardTilt : MonoBehaviour
 {
-    [Header("Tilt")]
-    [Tooltip("Max tilt angle in degrees")]
-    public float maxTilt = 12f;
-
-    [Tooltip("How fast the board turns toward the target angle (degrees per second)")]
-    public float tiltSpeed = 60f;
-
-    [Tooltip("Gamepad stick values smaller than this are ignored")]
-    public float deadzone = 0.15f;
+    public float maxTiltAngle = 15f;   // how far the board can tilt
+    public float tiltSpeed = 5f;       // how fast it tilts
+    public bool canTilt = true;        // other scripts turn this off
 
     Rigidbody rb;
     Quaternion startRotation;
-    Vector2 input;        // x = left/right, y = forward/back
-    Vector2 currentTilt;  // x = angle around X axis, y = angle around Z axis
+    float tiltX, tiltZ;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-
-        // Kinematic: the board is moved by this script, not pushed by physics.
-        // Moving it with MoveRotation keeps collisions with the ball smooth.
         rb.isKinematic = true;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
-
         startRotation = transform.rotation;
-    }
-
-    void Update()
-    {
-        input = ReadInput();
     }
 
     void FixedUpdate()
     {
-        // Forward input lowers the far side, right input lowers the right side.
-        Vector2 target = new Vector2(input.y * maxTilt, -input.x * maxTilt);
-        currentTilt = Vector2.MoveTowards(currentTilt, target, tiltSpeed * Time.fixedDeltaTime);
+        Vector2 input = Vector2.zero;
 
-        Quaternion tilt = Quaternion.Euler(currentTilt.x, 0f, currentTilt.y);
-        rb.MoveRotation(startRotation * tilt);
-    }
-
-    Vector2 ReadInput()
-    {
-        Vector2 v = Vector2.zero;
-
-        Keyboard kb = Keyboard.current;
-        if (kb != null)
+        if (canTilt)
         {
-            if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) v.x -= 1f;
-            if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) v.x += 1f;
-            if (kb.sKey.isPressed || kb.downArrowKey.isPressed) v.y -= 1f;
-            if (kb.wKey.isPressed || kb.upArrowKey.isPressed) v.y += 1f;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
+            }
+            if (Gamepad.current != null)
+                input += Gamepad.current.leftStick.ReadValue();
+
+            input = Vector2.ClampMagnitude(input, 1f);
         }
 
-        Gamepad pad = Gamepad.current;
-        if (pad != null)
-        {
-            Vector2 stick = pad.leftStick.ReadValue();
-            if (stick.magnitude > deadzone) v += stick;
-        }
+        // forward input tips the far side down, right input tips the right side down
+        float targetX = input.y * maxTiltAngle;
+        float targetZ = -input.x * maxTiltAngle;
 
-        return Vector2.ClampMagnitude(v, 1f);
+        tiltX = Mathf.Lerp(tiltX, targetX, tiltSpeed * Time.fixedDeltaTime);
+        tiltZ = Mathf.Lerp(tiltZ, targetZ, tiltSpeed * Time.fixedDeltaTime);
+
+        rb.MoveRotation(startRotation * Quaternion.Euler(tiltX, 0f, tiltZ));
     }
 
-    // Snap the board back to flat (useful when the level restarts).
     public void ResetTilt()
     {
-        currentTilt = Vector2.zero;
-        rb.MoveRotation(startRotation);
+        tiltX = 0f;
+        tiltZ = 0f;
+        transform.rotation = startRotation;
+        rb.rotation = startRotation;
     }
 }
