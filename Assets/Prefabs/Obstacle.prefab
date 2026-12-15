@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8394688173172910961}
   - component: {fileID: 8929765195331717009}
   - component: {fileID: 1221430060146846247}
+  - component: {fileID: 7412290011223344552}
   m_Layer: 0
   m_Name: Obstacle
   m_TagString: Obstacle
@@ -68,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 9b1d2c580941ad947901dca1d5a0c660, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -128,3 +129,18 @@ MonoBehaviour:
   moveOffset: {x: 2, y: 0, z: 0}
   speed: 2
   waitTime: 0.5
+--- !u!114 &7412290011223344552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948651048625493890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d81ed31f0a1f0443acee50c4ca4400d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spinner
+  spinSpeed: 90
+  bobHeight: 0
+  bobSpeed: 2
