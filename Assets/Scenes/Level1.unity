@@ -1383,8 +1383,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc049ee96c52842b1bdcc51295333be9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardTilt
-  maxTiltAngle: 15
-  tiltSpeed: 5
+  maxTiltAngle: 20
+  tiltSpeed: 2.5
   canTilt: 1
 --- !u!54 &295689039
 Rigidbody:

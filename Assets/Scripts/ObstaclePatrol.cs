@@ -5,6 +5,8 @@ public class ObstaclePatrol : MonoBehaviour
     public Vector3 moveOffset = new Vector3(3f, 0f, 0f); // how far it moves from its start
     public float speed = 2f;
     public float waitTime = 0.5f; // pause at each end
+    [Tooltip("Extra pause at the far end (start + Move Offset). For pistons: how long it stays up.")]
+    public float extraWaitAtEnd = 0f;
 
     Vector3 startPos, endPos;
     bool goingToEnd = true;
@@ -30,8 +32,8 @@ public class ObstaclePatrol : MonoBehaviour
 
         if (Vector3.Distance(transform.localPosition, target) < 0.01f)
         {
+            waitTimer = goingToEnd ? waitTime + extraWaitAtEnd : waitTime;
             goingToEnd = !goingToEnd;
-            waitTimer = waitTime;
         }
     }
 
