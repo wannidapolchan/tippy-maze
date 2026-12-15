@@ -10,7 +10,7 @@ public class GameManager : MonoBehaviour
     public static event Action OnLevelComplete;
     public static event Action OnRespawn;
     public static event Action OnJump;
-
+    public static event Action OnShowWinScreen;
     public int falls = 0;
     public bool levelDone = false;
 
@@ -66,5 +66,9 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
+    }
+    public void ShowWinScreen()
+    {
+        OnShowWinScreen?.Invoke();
     }
 }

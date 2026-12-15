@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3483634420354382908}
   - component: {fileID: 8902841115955156128}
+  - component: {fileID: 8164403361024493146}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -46,3 +47,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   falls: 0
   levelDone: 0
+--- !u!114 &8164403361024493146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3189107718947286238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea6cc6a3698763488115aebbbf9d694, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WinSequence
+  cameraMoveTime: 1.5
+  cameraHeight: 4
+  cameraDistance: 4
+  orbitSpeed: 25
+  delayBeforeWinScreen: 2.5
+  celebrationEffect: {fileID: 0}
+  celebrationSound: {fileID: 0}

@@ -9,11 +9,17 @@ public class BallController : MonoBehaviour
     public float fallY = -5f;              // below this height = fell off
 
     [Header("Jump")]
-    public float jumpForce = 4f;
+    public float jumpSpeed = 5f;           // how high the ball jumps
+    public float jumpForwardBoost = 1.5f;  // extra push in the direction the ball is rolling
     public float groundCheckDistance = 0.6f;
+    public float coyoteTime = 0.15f;       // can still jump a moment after rolling off an edge
+    public float jumpBufferTime = 0.15f;   // a press just before landing still counts
 
     Rigidbody rb;
     BoardTilt board;
+    float lastGroundedTime = -10f;
+    float lastJumpPressTime = -10f;
+    float lastJumpTime = -10f;
 
     void Start()
     {
@@ -30,18 +36,37 @@ public class BallController : MonoBehaviour
 
     void Update()
     {
-        if (transform.position.y < fallY) Fall();
+        if (rb.isKinematic) return;                       // locked in the goal
+        if (transform.position.y < fallY) { Fall(); return; }
 
         if (GameManager.Instance != null && GameManager.Instance.levelDone) return;
-        if (Time.timeScale == 0f) return;   // paused
+        if (Time.timeScale == 0f) return;                 // paused
+
+        // remember the last time the ball was on the floor
+        if (IsGrounded() && Time.time - lastJumpTime > 0.2f)
+            lastGroundedTime = Time.time;
 
         bool jumpPressed =
             (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
+        if (jumpPressed) lastJumpPressTime = Time.time;
 
-        if (jumpPressed && IsGrounded())
+        bool canJump = Time.time - lastGroundedTime <= coyoteTime;
+        bool wantsJump = Time.time - lastJumpPressTime <= jumpBufferTime;
+
+        if (canJump && wantsJump)
         {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            Vector3 v = rb.linearVelocity;
+            Vector3 flat = new Vector3(v.x, 0f, v.z);
+
+            v.y = jumpSpeed;                               // same jump height every time
+            if (flat.magnitude > 0.2f)
+                v += flat.normalized * jumpForwardBoost;   // carries the ball across the hole
+            rb.linearVelocity = v;
+
+            lastJumpTime = Time.time;
+            lastGroundedTime = -10f;
+            lastJumpPressTime = -10f;
             if (GameManager.Instance != null) GameManager.Instance.BallJumped();
         }
     }
@@ -67,6 +92,7 @@ public class BallController : MonoBehaviour
 
     void Fall()
     {
+        if (GameManager.Instance != null && GameManager.Instance.levelDone) return;
         if (GameManager.Instance != null) GameManager.Instance.BallFell();
         Respawn();
     }
