@@ -25,3 +25,6 @@
 crashlytics-build.properties
 .DS_Store
 Thumbs.db
+
+# Unity crash reports
+mono_crash*
