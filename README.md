@@ -4,7 +4,7 @@
  
 A 3D tilt-maze game made in Unity
 
-Gameplay video: https://drive.google.com/file/d/1dnD5C7ygoRz9lP3k5tCH75tEUCiJsUox/view?usp=sharing
+Gameplay video: https://drive.google.com/file/d/1f--bwuuWD7pTDLcyoHY6W33Ji9HuUTbt/view?usp=sharing
 
 ## Team Members
 
